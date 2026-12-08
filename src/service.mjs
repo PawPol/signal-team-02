@@ -47,7 +47,11 @@ function validateAction(body) {
 async function prepare(action, input) {
   if (action.startsWith('student.') || !app.prepare) return input;
   try { return await app.prepare(action, input); }
-  catch (error) { reject(400, error.message || 'Check the input and try again.'); }
+  catch (error) {
+    // Keep a lookup's own status (for example 429 when live checks are paused); default to 400.
+    const status = Number.isInteger(error?.status) && error.status >= 400 && error.status < 600 ? error.status : 400;
+    reject(status, error.message || 'Check the input and try again.');
+  }
 }
 
 function apply(state, action, input) {
