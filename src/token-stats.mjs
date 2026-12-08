@@ -51,6 +51,12 @@ function wiggle(stats, n) {
     devTeamPercent: round2(Math.min(100, Math.max(0, dev))) };
 }
 
+// Practice numbers for an account's check number n of this coin (0 = its first check).
+// The coin box uses this, so every account sees the same practice numbers, check by check.
+export function practiceStats(address, n) {
+  return wiggle(sampleStats(address), n);
+}
+
 const finite = value => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 const count = value => (Number.isSafeInteger(value) && value >= 0 ? value : null);
 // gmgn reports rates as fractions (0.2867), so convert them to a percent (28.67).

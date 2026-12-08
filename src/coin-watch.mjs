@@ -2,7 +2,7 @@
 // apart from My measurements, so nothing else in the app changes.
 // The server looks up the coin (src/token-stats.mjs); the browser only sends the coin's address.
 import { detect } from './signals.mjs';
-import { cacheMs, createTokenStats } from './token-stats.mjs';
+import { cacheMs, createTokenStats, practiceStats } from './token-stats.mjs';
 
 const solanaAddress = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const MAX_COINS = 10;
@@ -132,8 +132,11 @@ export function applyCoinCheck(state, input = {}) {
     return undefined;
   }
   entry.coin = coin;
-  const check = { at: Math.max(at, (last?.at ?? -1) + 1), top10 };
-  const devTeam = percent(input.devTeam);
+  // Practice numbers follow this account's own checks of the coin, so two accounts
+  // (or two windows on one laptop) see the same practice numbers and can compare marks.
+  const practice = sample ? practiceStats(input.address, entry.checks.length) : null;
+  const check = { at: Math.max(at, (last?.at ?? -1) + 1), top10: percent(practice?.top10HolderPercent) ?? top10 };
+  const devTeam = percent(practice ? practice.devTeamPercent : input.devTeam);
   if (devTeam !== null) check.devTeam = devTeam;
   if (lookedUpAt !== null) check.lookedUpAt = lookedUpAt;
   entry.checks.push(check);

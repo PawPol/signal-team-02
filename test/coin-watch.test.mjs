@@ -196,6 +196,17 @@ test('the latest insider wallet counts come from the same answer', async t => {
   assert.equal(calls.length, 2);
 });
 
+test('two accounts on one laptop get the same practice numbers, check by check', async t => {
+  const service = setup(t, { env: {}, fetch: async () => { throw new Error('no network in tests'); } });
+  let first, second;
+  for (let i = 0; i < 3; i++) {
+    first = (await check(service, first, bonk)).data.demoState;
+    second = (await check(service, second, bonk)).data.demoState;
+  }
+  const numbers = state => state.coinWatch.coins[bonk].checks.map(c => [c.top10, c.devTeam]);
+  assert.deepEqual(numbers(first), numbers(second));
+});
+
 test('the alert style saved last on your own workshop card sets your big jump marks', async t => {
   const service = setup(t, { env: {}, fetch: async () => { throw new Error('no network in tests'); } });
   let state;
