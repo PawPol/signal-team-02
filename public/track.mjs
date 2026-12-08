@@ -68,7 +68,7 @@ el('coin-check').addEventListener('click', async () => {
     const saved = coin?.checks.length ?? 0;
     status(
       view?.coinWatch?.note ||
-        'Checked ' + pickedName(address, coin) + ' at ' + clockTime.format(Date.now()) + '. ' +
+        'Checked ' + pickedName(address, coin) + ' at ' + clockTime.format(coin?.checks.at(-1)?.at ?? Date.now()) + '. ' +
           saved + (saved === 1 ? ' check' : ' checks') + ' saved for this coin.',
     );
   } catch (err) {
