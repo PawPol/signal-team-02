@@ -1,18 +1,18 @@
 // This is one student's feature. Edit this file on your personal branch.
 import {rank} from '../bandit.mjs';
 
-// Monday: adapt this title and question for a researcher prioritizing early warnings.
+// Monday: the title and question a day trader sees in the Student workshop.
 // Both are visible in the app's workshop section. Ask your partner what they mean.
 export const title = 'My early warning';
-export const question = 'Which early-warning setting would you like to try?';
+export const question = 'How early do you want to hear about a big jump in a coin?';
 
 // Tuesday: the activity log under Room activity shows these messages
 // with your alias and the time. Keep every message generic: never name the option a user picked.
 // You can add one more, such as suggest: (Suggest for me) or clear: (saving No starting preference),
 // and test it.
 export const activity = {
-  save: 'Saved a starting choice on a workshop alert card.',
-  rate: 'Rated a suggestion on a workshop alert card.',
+  save: 'Saved a starting choice on a workshop coin alert card.',
+  rate: 'Rated a suggestion on a workshop coin alert card.',
 };
 
 export function eligibleOptions(options) {

@@ -4,11 +4,26 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createService } from '../src/service.mjs';
+import { useTokenStats } from '../src/track.mjs';
+import { createTokenStats } from '../src/token-stats.mjs';
 
+// Every coin check here uses practice numbers (no key), so the tests never use the internet.
+useTokenStats(createTokenStats({ env: {}, fetch: async () => { throw new Error('no network in tests'); } }));
 const password = 'fictional-classroom-pass';
-const testInput = question => ({ question, goal:'early', metric:'slope', direction:'either', width:6, threshold:1 });
-const testAction = 'brief';
-const readExample = view => view.question;
+// Turns any text into its own valid-looking coin address, so each test action is different.
+function addressFor(text) {
+  const digits = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  let seed = 7;
+  let address = '';
+  for (let i = 0; i < 44; i++) {
+    for (const char of text) seed = (seed * 31 + char.charCodeAt(0) + i) >>> 0;
+    address += digits[seed % digits.length];
+  }
+  return address;
+}
+const testInput = text => ({ address: addressFor(text) });
+const testAction = 'coinCheck';
+const readExample = view => view.coinWatch.last;
 
 function request(service, body, cookie = '', extraHeaders = {}) {
   return service.handle({ method: body ? 'POST' : 'GET', body, headers: {
@@ -28,20 +43,20 @@ test('two classroom devices see one shared action, private profiles survive rest
   const env = { CLASSROOM_DB: join(dir, 'room.sqlite') };
   let service = createService({ env });
   t.after(async () => { await service.close(); await rm(dir, { recursive: true, force: true }); });
-  const alice = await account(service, 'Orchid', 'TEAM-77');
-  const ben = await account(service, 'Cobalt', 'team-77');
-  const visitor = await account(service, 'Cobalt', 'TEAM-88');
+  const alice = await account(service, 'maya', 'TEAM-77');
+  const ben = await account(service, 'sam', 'team-77');
+  const visitor = await account(service, 'sam', 'TEAM-88');
   const packet = action('test-action-0001', 'private instrument settings');
   const pair = await Promise.all([request(service, packet, alice), request(service, packet, alice)]);
   assert.deepEqual(pair.map(r => r.status), [200, 200]);
   const mine = await request(service, undefined, alice);
-  assert.equal(readExample(mine.data.view), 'private instrument settings');
+  assert.equal(readExample(mine.data.view), addressFor('private instrument settings'));
   const peer = await request(service, undefined, ben);
   assert.equal(peer.data.activity.length, 1);
-  assert.equal(peer.data.activity[0].alias, 'Orchid');
+  assert.equal(peer.data.activity[0].alias, 'maya');
   assert.match(peer.data.activity[0].at, /^\d{4}-/);
   assert.ok(peer.data.activity[0].action);
-  assert.ok(!JSON.stringify(peer.data).includes('private instrument settings'));
+  assert.ok(!JSON.stringify(peer.data).includes(addressFor('private instrument settings')));
   assert.equal((await request(service, undefined, visitor)).data.activity.length, 0);
   const other = action('test-action-0001', 'different inputs');
   assert.equal((await request(service, other, alice)).status, 409);
@@ -49,12 +64,12 @@ test('two classroom devices see one shared action, private profiles survive rest
   assert.equal((await request(service, packet)).status, 401);
   await service.close();
   service = createService({ env });
-  assert.equal(readExample((await request(service, undefined, alice)).data.view), 'private instrument settings');
+  assert.equal(readExample((await request(service, undefined, alice)).data.view), addressFor('private instrument settings'));
   assert.equal((await request(service, { op: 'logout' }, alice)).status, 200);
   assert.equal((await request(service, undefined, alice)).data.user, null);
-  const renewed = await account(service, 'orchid', 'TEAM-77', 'login');
-  assert.equal(readExample((await request(service, undefined, renewed)).data.view), 'private instrument settings');
-  assert.equal((await request(service, { op: 'login', room: 'TEAM-77', alias: 'Orchid', password:'incorrect-pass' })).status, 401);
+  const renewed = await account(service, 'MAYA', 'TEAM-77', 'login');
+  assert.equal(readExample((await request(service, undefined, renewed)).data.view), addressFor('private instrument settings'));
+  assert.equal((await request(service, { op: 'login', room: 'TEAM-77', alias: 'maya', password:'incorrect-pass' })).status, 401);
 });
 
 test('concurrent saves have ordered unique room history and reject foreign origins', async t => {
@@ -82,9 +97,9 @@ test('Monday hosted preview works before a database is connected and never creat
   assert.equal(demo.status, 200, JSON.stringify(demo.data));
   assert.ok(!demo.headers['Set-Cookie']);
   const replay = await request(service, { op:'demo', state:demo.data.demoState });
-  assert.equal(readExample(replay.data.view), 'private practice');
+  assert.equal(readExample(replay.data.view), addressFor('private practice'));
   assert.deepEqual(replay.data.activity, []);
-  assert.notEqual(readExample((await request(service, { op:'demo' })).data.view), 'private practice');
+  assert.notEqual(readExample((await request(service, { op:'demo' })).data.view), addressFor('private practice'));
 });
 
 test('a shared choice stays visible across accounts even after its history entry rolls off the page', async t => {

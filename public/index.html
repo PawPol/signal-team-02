@@ -1,21 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="classroom-track" content="signals" />
-    <meta name="classroom-room-heading" content="Monitoring goal for this room" />
+    <meta name="classroom-room-heading" content="Our team’s alert style" />
     <meta name="theme-color" content="#111326" />
-    <title>Signal Monitor · Research studio</title>
+    <title>Meme coin watcher</title>
     <link rel="icon" href="data:," />
-    <script>
-      try {
-        document.documentElement.dataset.theme =
-          localStorage.getItem('signal-monitor-theme') === 'light' ? 'light' : 'dark';
-      } catch {
-        document.documentElement.dataset.theme = 'dark';
-      }
-    </script>
     <link rel="stylesheet" href="/classroom.css" />
     <link rel="stylesheet" href="/track.css" />
     <script type="module" src="/track.mjs"></script>
@@ -24,195 +16,52 @@
   <body>
     <header class="sig-header">
       <div class="sig-wrap sig-header-row">
-        <a class="sig-brand" href="/" aria-label="Signal Monitor home">
-          <span class="sig-mark" aria-hidden="true"></span> Signal Monitor
+        <a class="sig-brand" href="/" aria-label="Meme coin watcher home">
+          <span class="sig-mark" aria-hidden="true"></span> Meme coin watcher
         </a>
         <nav id="sig-navigation" aria-label="Workspace" hidden>
-          <a href="#sig-trace-name">Signal</a>
-          <a href="#sig-brief-title">Settings</a>
-          <a href="#student-feature">Workshop</a>
+          <a href="#coin-watch">Coins</a>
+          <a href="#student-feature">Student workshop</a>
         </nav>
-        <button id="theme-toggle" type="button" aria-label="Switch to light mode">
-          <span class="sig-theme-icon" aria-hidden="true"></span><span id="sig-theme-label">Light mode</span>
-        </button>
       </div>
     </header>
     <div class="sig-wrap">
       <section class="sig-intro" aria-labelledby="sig-title">
-        <h1 id="sig-title">Find the change.</h1>
-        <p>
-          Watch a series, test your detector, and see which alerts work for your research.
-        </p>
+        <h1 id="sig-title">Spot big moves in meme coins.</h1>
+        <p>See who holds a Solana meme coin, check after check: the biggest wallets and the coin’s own makers.</p>
         <div class="sig-welcome-plot" aria-hidden="true"></div>
       </section>
       <section id="classroom"></section>
       <main id="app" hidden>
-        <div id="sig-message" role="status" aria-live="polite"></div>
-        <div class="sig-workspace">
-          <section class="sig-panel sig-trace" aria-labelledby="sig-trace-name">
-            <div class="sig-panel-top">
-              <div>
-                <p id="sig-source-status" class="sig-source-status"></p>
-                <h2 id="sig-trace-name" tabindex="-1">Signal trace</h2>
-              </div>
-              <label class="sig-compact"
-                >Signal
-                <select id="sig-kind">
-                  <option value="trend">Turning trend</option>
-                  <option value="ar">Changing memory · AR(1)</option>
-                  <option value="custom">My measurements</option>
-                  <option value="runtime">Browser timing</option>
-                </select>
-              </label>
+        <section id="coin-watch" class="sig-panel" aria-labelledby="coin-watch-title" tabindex="-1">
+          <h2 id="coin-watch-title">Meme coin watcher</h2>
+          <p class="coin-intro">Pick a coin and press Check now. This app shows signals, not buy or sell advice.</p>
+          <div class="coin-pick">
+            <label
+              >Coin<select id="coin-list">
+                <option value="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</option>
+                <option value="EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm">WIF</option>
+                <option value="7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU">SAMO</option>
+                <option value="other">Other coin (paste its address)</option>
+              </select></label
+            >
+            <label id="coin-other" hidden
+              >Coin address<input id="coin-address" autocomplete="off" spellcheck="false" maxlength="64"
+            /></label>
+            <button type="button" id="coin-check">Check now</button>
+          </div>
+          <p id="coin-status" role="status" aria-live="polite"></p>
+          <div class="coin-cards">
+            <div class="coin-card" id="top10-card">
+              <h3>Top 10 holders own <span class="coin-tag" hidden>practice numbers</span></h3>
+              <div id="top10-body"></div>
             </div>
-            <p id="sig-source-copy" class="sig-note"></p>
-            <div class="sig-readout">
-              <div class="sig-latest">
-                <span class="sig-stat-label">Latest reading</span>
-                <div class="sig-latest-value">
-                  <strong id="sig-latest-value">—</strong><span id="sig-latest-unit"></span>
-                </div>
-                <span id="sig-latest-time"></span>
-              </div>
-              <div id="sig-metrics" class="sig-metrics"></div>
+            <div class="coin-card" id="dev-team-card">
+              <h3>Dev team still holds <span class="coin-tag" hidden>practice numbers</span></h3>
+              <div id="dev-team-body"></div>
             </div>
-            <div class="sig-chart-area">
-              <canvas id="sig-chart" role="img" aria-label="Plot of the observed signal"></canvas>
-            </div>
-            <div class="sig-legend">
-              <span><i></i> Observations</span
-              ><span><i class="sig-alarm-dot"></i> Estimated change</span
-              ><span id="sig-truth-legend" hidden
-                ><i class="sig-truth-dot"></i> Reference change</span
-              >
-            </div>
-            <div id="sig-playbar" class="sig-data-controls">
-              <label
-                >Random seed<input id="sig-seed" type="number" min="0" max="4294967295" step="1"
-              /></label>
-              <button id="sig-full" type="button">Load recording</button
-              ><button id="sig-play" type="button">Replay from start</button>
-              <button id="sig-pause" type="button" hidden>Pause replay</button>
-            </div>
-            <div id="sig-runtime-box" class="sig-measure" hidden>
-              <p>
-                Measure the milliseconds your browser takes to repeat a fixed calculation.
-                Collection runs while this page is visible. Closing the tab stops it.
-              </p>
-              <button type="button" id="sig-collect">Start live measurement</button>
-            </div>
-            <form id="sig-observations" class="sig-measure" hidden>
-              <label
-                >New readings<textarea
-                  id="sig-values"
-                  rows="2"
-                  placeholder="4, 4, 4, 9, 9, 9"
-                ></textarea>
-              </label>
-              <p>
-                Enter readings in order. The app assigns one-second intervals. The first batch ends
-                now and later batches continue that sample clock. For actual observation times,
-                enter one ISO timestamp and value on each line, separated by a comma.
-              </p>
-              <button type="submit">Record readings</button>
-            </form>
-            <div class="sig-actions">
-              <button type="button" id="sig-export">Download readings as CSV</button
-              ><button type="button" id="sig-reset" hidden>Start a new series</button>
-            </div>
-            <details class="sig-rows">
-              <summary>Latest readings</summary>
-              <div id="sig-recent"></div>
-            </details>
-          </section>
-          <section class="sig-panel sig-brief" aria-labelledby="sig-brief-title">
-            <h2 id="sig-brief-title" tabindex="-1">Monitoring brief</h2>
-            <form id="sig-brief">
-              <div id="sig-custom-fields" hidden>
-                <label>Measurement name<input id="sig-name" maxlength="48" /></label
-                ><label>Unit<input id="sig-unit" maxlength="18" /></label>
-              </div>
-              <label
-                >Research question<textarea
-                  id="sig-question"
-                  rows="3"
-                  maxlength="220"
-                  required
-                ></textarea>
-              </label>
-              <label
-                >Type of change<select id="sig-metric">
-                  <option value="slope">Slope · trend bends</option>
-                  <option value="memory">Memory · readings follow each other differently</option>
-                  <option value="level">Level · average moves</option>
-                  <option value="spread">Spread · variability changes</option>
-                </select></label
-              >
-              <label
-                >Direction<select id="sig-direction">
-                  <option value="either">Either direction</option>
-                  <option value="up">Increase only</option>
-                  <option value="down">Decrease only</option>
-                </select></label
-              >
-              <div class="sig-pair">
-                <label
-                  >Window (readings)<input
-                    id="sig-width"
-                    type="number"
-                    min="2"
-                    max="40"
-                    step="1"
-                    required
-                /></label>
-                <label
-                  >Minimum change<input
-                    id="sig-threshold"
-                    type="number"
-                    min="0.000001"
-                    max="1000000000"
-                    step="any"
-                    required
-                /></label>
-              </div>
-              <label
-                >Alert preference<select id="sig-goal">
-                  <option value="balanced">Balance speed and noise</option>
-                  <option value="early">Prioritize an early warning</option>
-                  <option value="quiet">Prefer fewer interruptions</option>
-                </select></label
-              >
-              <button id="sig-save" class="sig-primary" type="submit">Save monitoring brief</button>
-            </form>
-          </section>
-          <section class="sig-panel sig-evidence" aria-labelledby="sig-evidence-title">
-            <h2 id="sig-evidence-title">Detector evidence</h2>
-            <p class="sig-note" id="sig-detector-summary"></p>
-            <div id="sig-alarms"></div>
-            <button id="sig-reference" type="button">Compare with reference changes</button>
-            <p class="sig-note" id="sig-reference-hint"></p>
-            <div id="sig-score"></div>
-          </section>
-          <section class="sig-panel sig-feedback" id="sig-feedback" aria-labelledby="sig-feedback-title">
-            <h2 id="sig-feedback-title">Adaptive settings</h2>
-            <p class="sig-note">
-              Ask for a setting and rate how well it fits your goal. The next suggestion uses your feedback.
-            </p>
-            <button id="sig-suggest" type="button" class="sig-primary">
-              Suggest an alert setting
-            </button>
-            <div id="sig-offer" hidden>
-              <h3 id="sig-offer-title"></h3>
-              <p id="sig-offer-explanation"></p>
-              <div class="sig-actions">
-                <button id="sig-vote-up" type="button">Useful</button
-                ><button id="sig-vote-down" type="button">Not useful</button
-                ><button id="sig-use" type="button">Apply setting</button>
-              </div>
-              <p class="sig-note" id="sig-offer-status"></p>
-            </div>
-          </section>
-        </div>
+          </div>
+        </section>
         <section id="student-feature" class="sig-panel" aria-label="Student workshop" tabindex="-1"></section>
       </main>
     </div>

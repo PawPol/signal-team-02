@@ -6,8 +6,8 @@ if (root) mountWorkshop(root);
 function mountWorkshop(root) {
   root.innerHTML = `
     <details class="panel student-build">
-      <summary><strong>Student workshop</strong> · My signal projects</summary>
-      <p>Choose the feature you own. Each card starts with a suggestion. Build its save action on Tuesday and connect ratings on Wednesday.</p>
+      <summary><strong>Student workshop</strong> · My coin alert cards</summary>
+      <p>Choose the card you own. The alert style you save here sets the Big jump marks on your coin charts. Build its save action on Tuesday and connect ratings on Wednesday.</p>
       <label for="student-project">My feature</label>
       <select id="student-project"></select>
       <h3 id="student-title"></h3>
@@ -33,6 +33,19 @@ function mountWorkshop(root) {
   let lastChoices;
   let lastSaved;
   let busy = false;
+  // This browser remembers which card you own and whether the workshop was open,
+  // so a reload shows your own saved choice straight away.
+  const memoryKey = () => 'workshop:' + identity;
+  function remember() {
+    if (!identity) return;
+    try {
+      localStorage.setItem(memoryKey(), JSON.stringify({card: picker.value, open: root.querySelector('details').open}));
+    } catch { /* Private windows may block storage. The workshop still works. */ }
+  }
+  function remembered() {
+    try { return JSON.parse(localStorage.getItem(memoryKey())) || {}; }
+    catch { return {}; }
+  }
 
   function updateButtons() {
     for (const button of buttons) button.disabled = busy;
@@ -76,7 +89,7 @@ function mountWorkshop(root) {
     busy = true;
     updateButtons();
     try {
-      await send(action, {...input, feature});
+      await send(action, {...input, feature}, {quiet: true});
       if (identity === started && current?.id === feature) status.textContent = message;
     } catch (error) {
       if (identity === started && current?.id === feature) {
@@ -88,9 +101,10 @@ function mountWorkshop(root) {
     }
   }
 
-  picker.addEventListener('change', renderCard);
+  picker.addEventListener('change', () => { renderCard(); remember(); });
+  root.querySelector('details').addEventListener('toggle', remember);
   root.querySelector('#student-save').addEventListener('click', () =>
-    run('student.save', {choice: field.value}, 'Starting choice saved.'));
+    run('student.save', {choice: field.value}, field.value ? 'Starting choice saved.' : 'Choice cleared.'));
   root.querySelector('#student-suggest').addEventListener('click', () =>
     run('student.suggest', {}, 'A suggestion is ready.'));
   for (const [id, reward] of [['student-up', 1], ['student-down', -1]]) {
@@ -116,16 +130,19 @@ function mountWorkshop(root) {
     const {view, user, act} = event.detail;
     if (!view?.student?.cards?.length) return;
     const who = JSON.stringify([user?.room, user?.alias]);
-    if (who !== identity) reset();
+    const newIdentity = who !== identity;
+    if (newIdentity) reset();
     identity = who;
     send = act;
     const menu = view.student.cards.map(card => [card.id, card.title]);
     const previousMenu = cards.map(card => [card.id, card.title]);
     cards = view.student.cards;
     if (JSON.stringify(menu) !== JSON.stringify(previousMenu)) {
-      const previousId = picker.value;
+      const memory = newIdentity ? remembered() : {};
+      const previousId = memory.card ?? picker.value;
       picker.replaceChildren(...menu.map(([id, title]) => new Option(title, id)));
       picker.value = cards.some(card => card.id === previousId) ? previousId : cards[0].id;
+      if (memory.open) root.querySelector('details').open = true;
     }
     renderCard();
   });
