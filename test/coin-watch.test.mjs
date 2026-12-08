@@ -220,9 +220,17 @@ test('the alert style saved last on your own workshop card sets your big jump ma
     'Before any save works, everyone sees Balanced.');
 });
 
-test('a workshop save that is not built yet leaves the alert style at Balanced', () => {
+test('saving a style on your workshop card changes your marks once your Tuesday save works', () => {
   const state = initialState();
-  assert.throws(() => applyStudent(state, 'student.save', { feature: 'first-choice', choice: 'steady' }));
-  assert.equal(state.student?.lastSaved, undefined);
-  assert.equal(coinWatchView(state).style.label, 'Balanced');
+  let saved = true;
+  try {
+    applyStudent(state, 'student.save', { feature: 'first-choice', choice: 'steady' });
+  } catch {
+    saved = false; // saveChoice is still the Tuesday exercise
+  }
+  assert.equal(coinWatchView(state).style.label, saved ? 'Only big changes' : 'Balanced');
+  if (saved) {
+    applyStudent(state, 'student.save', { feature: 'first-choice', choice: '' });
+    assert.equal(coinWatchView(state).style.label, 'Balanced', 'Clearing your choice goes back to Balanced.');
+  }
 });
