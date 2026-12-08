@@ -1,7 +1,7 @@
 {
-  "name": "signal-monitor-starter",
+  "name": "meme-coin-watcher",
   "version": "1.0.0",
-  "description": "A student research app for detecting changes in signals and learning which alert settings are useful.",
+  "description": "A student app that watches risk signals for Solana meme coins: who holds the coin, check after check.",
   "private": true,
   "type": "module",
   "engines": {

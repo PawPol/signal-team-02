@@ -4,7 +4,7 @@ For a two-window test, open the same live link on two laptops, or in a normal an
 
 1. In the first window, save a new **shared room choice**. The screen sends a JSON request to `POST /api/classroom` with the action `room.pick`, the selected preset, and a new request ID.
 2. The server reads the cookie to identify the member and room. It checks the preset against `src/room.mjs`. One database transaction writes the choice, records the action with its author and time, and remembers the request ID.
-3. Leave the second window open. Its next account refresh reads the shared choice and history. The room shows the new value. Each member's research brief, measurements, and feedback remain private. A different room has an independent board.
+3. Leave the second window open. Its next account refresh reads the shared choice and history. The room shows the new value. Each member's coin checks and workshop card remain private. A different room has an independent board.
 4. Reload the first window. A successful save comes back from the database. In Neon's table view, open `sprint_room_picks` to see the saved preset and `sprint_activity` to see its room event. Make one more change. One row holds the current choice while the activity records each accepted change. Use fictional values for the exercise.
 
 ## Where the data lives

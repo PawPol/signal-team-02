@@ -1,6 +1,13 @@
-# Signal Monitor
+# Meme coin watcher
 
-Build a research application for someone watching a changing measurement. Choose a signal and the kind of change that matters, see the readings and detection statistics, and rate the alert setting the app proposes.
+A small app for day traders who watch Solana meme coins. Pick a coin, press **Check now**, and the app saves two risk signals for that coin, check after check:
+
+- **Top 10 holders own**: the share of all the coins held by the 10 biggest wallets.
+- **Dev team still holds**: the share the coin’s makers kept for themselves, plus a short line about insider wallets.
+
+This app shows signals, not buy or sell advice.
+
+**What is ready, and what you build.** The coin list, the Check now button, the server lookup and saving every check are ready. The two cards say “coming soon”: each student fills one card (big number, small chart, big-jump line) from the saved checks. Your prompts are in your team’s prompt list.
 
 ## Open this starter from Slack
 
@@ -27,13 +34,22 @@ npm test
 npm start
 ```
 
-The current starter reports **29 passing tests and 0 failures**. Open the address printed by `npm start`, normally `http://127.0.0.1:3000`. If port 3000 is busy, stop the earlier server with **Ctrl+C** or run `PORT=3001 npm start` if that port is free. The local server uses SQLite and creates `.classroom/data.sqlite` automatically. The classroom sample works offline with Node 24.
+`npm test` reports **32 passing tests and 0 failures**. Open the address printed by `npm start`, normally `http://127.0.0.1:3000`. If port 3000 is busy, stop the earlier server with **Ctrl+C** or run `PORT=3001 npm start`. The local server uses SQLite and creates `.classroom/data.sqlite` automatically.
 
-## Try the complete example
+## Where the coin numbers come from
 
-1. Click **Try private demo**. Start with the piecewise-linear trend recording. Inspect the chart, predict one change, then choose **Compare with reference changes**. The three waves control when the trend changes slope.
-2. Select the bounded, time-varying AR(1) recording. Its dependence changes even when its long-run mean stays the same. On the default example the true change occurs at reading 110, the estimate is 111, and the detector first reports it at 126.
-3. Save a monitoring question. Click **Suggest an alert setting**, then **Useful** or **Not useful**. This teaches the app which settings suit your research goal. Use the independent reference times to evaluate detection. Try recording your own numeric readings or measuring browser timing while the page is open.
+- The server (never the browser) asks Firecrawl’s data library for the coin: provider `gmgn-ai`, capability `crypto/token_detail`, Solana chain. One answer has both numbers and the insider wallet counts. One lookup costs 5 credits.
+- The key, `FIRECRAWL_API_KEY`, lives only on the server (Vercel environment variable). It is never in this repo or in browser code.
+- **No key (like on your laptop):** the app shows **practice numbers**. They are made up, move a little on each check, and carry a “practice numbers” tag.
+- **Saving credits:** each coin’s answer is kept for 5 minutes, so pressing Check now again soon gives a calm “Checked. New numbers come every 5 minutes…” note and saves nothing new. The whole app makes at most 20 paid lookups per hour.
+- Big, older coins (BONK, WIF, SAMO) usually show 0% for the dev team. To see that number move, use **Other coin** and paste a brand-new coin’s address.
+
+## Try it
+
+1. Click **Try private demo** (or sign in with a class account).
+2. Pick BONK and press **Check now**. The line under the button says how many checks are saved for this coin.
+3. Press it again: on the live app you get the calm 5-minute note; with practice numbers every check is saved.
+4. Pick **Other coin**, paste a wrong address and press Check now: you get one short, friendly sentence.
 
 ## Tuesday: test a shared room
 
@@ -42,15 +58,15 @@ Your instructor hosts the team's live link (Vercel with a Neon database), so the
 Open the live link twice: on two laptops, or on one laptop in a normal window and a private (incognito) window. Each window signs in separately. Working solo? Do both sides yourself, or ask your reviewer or instructor to join.
 
 1. In the first window, select **Create account**, use a fictional alias and classroom-only password, and leave the room-code box empty to create a room. Copy the generated code; share it only with your partner or reviewer.
-2. In the second window, create **a separate** account on the same link using the same room code. Both open the shared room panel. The group can choose Early warning, Balanced or Fewer interruptions.
+2. In the second window, create **a separate** account on the same link using the same room code. Both open **Room options**. The room can choose Early warning, Balanced or Fewer interruptions as **Our team’s alert style**.
 3. In the first window, change the room choice and click **Save room choice**. The second window shows the new value without refreshing; check the separate room activity list for the alias, action and time. Reverse roles and record three changes. Refresh and confirm the latest value still appears.
-4. Save an individual preference and sign in as a different learner. Individual inputs stay private. Room members can see the shared choice and general activity descriptions.
+4. Check a coin and sign in as a different learner. Each account keeps its own coin checks. Room members see only the shared choice and general activity lines such as “Checked a coin”.
 
 **Private demo** uses this browser tab and works for Day 1. On Day 2, use separate accounts in the same room on the Neon-backed deployment for the shared activity test. Each local server has its own SQLite file.
 
 ## Build your feature across the week
 
-Pick a different feature for each teammate. This track has three starting points: `first-choice`, `early-alert`, `quiet-shift`. The feature files are in `src/features/`. Use one personal branch and pull request per day. Keep your own Build Log and demo the feature you changed.
+Pick a different feature for each teammate. The Student workshop has three cards: `first-choice` (My jump alert), `early-alert` (My early warning), `quiet-shift` (My calm alert). The feature files are in `src/features/`. Use one personal branch and pull request per day. Keep your own Build Log and demo the feature you changed.
 
 | Day | Your work | Evidence to keep |
 | --- | --- | --- |
@@ -65,12 +81,15 @@ Follow the [individual workshop instructions](exercises/README.md) and [database
 
 | File | Role |
 | --- | --- |
-| `public/index.html`, `public/track.mjs`, `public/track.css` | The track’s page, user interactions and appearance. |
-| `src/features/`, `public/student-feature.mjs` | Individual feature exercises and their interface. |
-| `src/track.mjs`, `src/bandit.mjs` | Track decisions and the contextual recommendation model. |
-| `src/service.mjs`, `src/storage.mjs` | Account sessions, room membership, saved records and action history. |
+| `public/index.html`, `public/track.mjs`, `public/track.css` | The page, the coin list and Check now button, and the look. |
+| `public/top10-card.mjs` | The “Top 10 holders own” card. One student fills it. |
+| `public/dev-team-card.mjs` | The “Dev team still holds” card and the insider sentence. The other student fills it. |
+| `src/token-stats.mjs` | Server only: the Firecrawl lookup, the key, practice numbers, the 5-minute memory and the hourly limit. |
+| `src/coin-watch.mjs` | Checks a coin, saves each check per coin, the calm repeat note and the big-jump marks. |
+| `src/signals.mjs` | The change detector that marks big jumps (3 checks against the next 3, 1 percentage point or more). |
+| `src/features/`, `public/student-feature.mjs`, `src/student-feature.mjs` | The Student workshop cards. |
+| `src/track.mjs`, `src/bandit.mjs` | What each account saves, and the shared learning helper the workshop uses. |
+| `src/service.mjs`, `src/storage.mjs`, `src/room.mjs` | Accounts, rooms, the shared room choice and the activity log. |
 | `server.mjs`, `api/classroom.mjs`, `vercel.json` | The local web server and the deployed API. |
-
-`src/signals.mjs` generates signals and evaluates causal detections against independent reference times. `data/preview-noise.json` makes the default studies reproducible.
 
 [Create a repository from a GitHub template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template) · [Vercel Git deployment](https://vercel.com/docs/git) · [Connect Neon to Vercel](https://neon.com/docs/guides/vercel-overview)
