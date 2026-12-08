@@ -1,0 +1,278 @@
+/* Skins: the looks you can pick at the top of the page (public/skin.js).
+   Looks only: colors, fonts, glow and a bit of motion. Labels, buttons and the class names the
+   two cards use (big-number, small-note, coin-chart, jump-line) stay the same.
+   "Classic" turns all of this off and shows the plain look. */
+/* The look picker in the top bar (public/skin.js fills it). */
+.skin-picker { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-left: auto; }
+.skin-label { margin-right: .15rem; font-size: .72rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; opacity: .85; }
+.skin-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.25rem;
+  padding: .2rem .7rem .2rem .25rem;
+  border: 2px solid var(--skin-pick-edge, rgb(255 255 255 / .22));
+  border-radius: 999px;
+  background: var(--skin-pick-bg, rgb(0 0 0 / .25));
+  color: inherit;
+  font: 750 .8rem/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+.skin-choice:hover { border-color: var(--skin-pick-on, #fff); }
+.skin-choice[aria-pressed='true'] { border-color: var(--skin-pick-on, #fff); background: var(--skin-pick-bg-on, rgb(255 255 255 / .18)); }
+.skin-dot { width: 1.45rem; height: 1.45rem; border-radius: 50%; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .55); }
+@media (max-width: 44rem) {
+  .skin-name { display: none; }
+  .skin-choice { padding: .2rem; }
+}
+.sig-header-row { justify-content: flex-start; gap: .5rem 1rem; padding-block: .35rem; }
+#sig-navigation { margin-left: auto; }
+.skin-picker { margin-left: auto; }
+#sig-navigation:not([hidden]) + .skin-picker { margin-left: 0; }
+
+:root:not([data-skin="classic"]) {
+  /* Neon (the first skin) */
+  --page: #0a0618;
+  --panel: rgb(26 16 58 / .82);
+  --inset: rgb(14 9 36 / .9);
+  --edge: #4a2f9a;
+  --line: #4a2f9a;
+  --c1: #39ffb6;
+  --c2: #48c6ff;
+  --c3: #ff3cac;
+  --c4: #ffe14d;
+  --on-c1: #061019;
+  --on-c3: #1a0716;
+  --glow-1: rgb(255 60 172 / .30);
+  --glow-2: rgb(57 255 182 / .22);
+  --glow-3: rgb(72 198 255 / .20);
+  --grid: rgb(255 255 255 / .035);
+  --field: #120b2c;
+  --field-edge: #5b44b0;
+  --soft-ink: #d9d2ff;
+  --mint: var(--c1);
+  --primary-action: var(--c1);
+  --chart-reading: var(--c1);
+  --chart-alert: #ffb84d;
+  --chart-label: #c6bdf5;
+  --h1-emoji: ' 🚀';
+  --box-emoji: '🪙 ';
+  --top10-emoji: '🐳 ';
+  --dev-emoji: '🧑‍💻 ';
+  --skin-bar: #0a0618;
+  --display: "Bungee", "Arial Black", system-ui, sans-serif;
+  --class-accent: var(--c1);
+  --class-on-accent: var(--on-c1);
+  --class-focus: var(--c1);
+}
+:root:not([data-skin="classic"]) body {
+  background:
+    radial-gradient(circle at 15% 0, var(--glow-1), transparent 30rem),
+    radial-gradient(circle at 85% 20%, var(--glow-2), transparent 32rem),
+    radial-gradient(circle at 50% 100%, var(--glow-3), transparent 40rem),
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 42px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 42px 100%,
+    var(--page);
+  background-attachment: fixed;
+}
+:root:not([data-skin="classic"]) :focus-visible { outline-color: var(--c4); }
+:root:not([data-skin="classic"]) .sig-header { background: color-mix(in srgb, var(--page) 75%, transparent); backdrop-filter: blur(8px); border-bottom-color: var(--line); }
+:root:not([data-skin="classic"]) .sig-brand { font-family: var(--display); font-weight: 400; letter-spacing: .02em; }
+:root:not([data-skin="classic"]) .sig-mark {
+  background: linear-gradient(135deg, var(--c1), var(--c2) 50%, var(--c3));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--c1) 55%, transparent);
+}
+:root:not([data-skin="classic"]) .sig-intro h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 4.6vw, 3.9rem);
+  letter-spacing: -.01em;
+  line-height: 1.05;
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--c3) 35%, transparent));
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  :root:not([data-skin="classic"]) .sig-intro h1 {
+    background: linear-gradient(90deg, var(--c1), var(--c2) 45%, var(--c3) 80%, var(--c4));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+:root:not([data-skin="classic"]) .sig-intro h1::after { content: var(--h1-emoji) / ''; -webkit-text-fill-color: initial; color: initial; }
+:root:not([data-skin="classic"]) .sig-intro p { color: var(--soft-ink); }
+:root:not([data-skin="classic"]) .sig-welcome-plot {
+  border-color: var(--line) !important;
+  box-shadow: 0 0 40px color-mix(in srgb, var(--c3) 25%, transparent), inset 0 0 30px color-mix(in srgb, var(--c1) 12%, transparent);
+}
+
+/* Glassy, glowing panels */
+:root:not([data-skin="classic"]) #classroom .class-entry,
+:root:not([data-skin="classic"]) #classroom .class-member,
+:root:not([data-skin="classic"]) .sig-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c3) 12%, transparent), 0 18px 50px rgb(0 0 0 / .45);
+  backdrop-filter: blur(6px);
+}
+:root:not([data-skin="classic"]) #classroom button.class-primary {
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--c1), var(--c2));
+  color: var(--on-c1);
+  font-weight: 800;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--c1) 45%, transparent);
+}
+:root:not([data-skin="classic"]) #coin-watch { position: relative; overflow: hidden; }
+:root:not([data-skin="classic"]) #coin-watch::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c4), var(--c1));
+  background-size: 200% 100%;
+  animation: coin-slide 6s linear infinite;
+}
+@keyframes coin-slide { to { background-position: 200% 0; } }
+:root:not([data-skin="classic"]) .sig-panel h2,
+:root:not([data-skin="classic"]) #student-feature summary { font-family: var(--display); font-weight: 400; letter-spacing: .01em; }
+:root:not([data-skin="classic"]) #coin-watch h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
+:root:not([data-skin="classic"]) #coin-watch h2::before { content: var(--box-emoji) / ''; }
+:root:not([data-skin="classic"]) .coin-intro { color: var(--soft-ink); }
+:root:not([data-skin="classic"]) .sig-panel :is(input,
+:root:not([data-skin="classic"]) select) { border-color: var(--field-edge); background: var(--field); }
+
+/* The Check now button: a glowing pill. The glow only changes the shadow, so it never moves under the mouse. */
+:root:not([data-skin="classic"]) .sig-panel #coin-check {
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--c1), var(--c2));
+  color: var(--on-c1);
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.2rem;
+  letter-spacing: .02em;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--c1) 45%, transparent);
+  animation: coin-glow 2.2s ease-in-out infinite;
+}
+:root:not([data-skin="classic"]) .sig-panel #coin-check:hover:not(:disabled) { background: linear-gradient(90deg, var(--c1), var(--c2)); filter: brightness(1.15); }
+:root:not([data-skin="classic"]) .sig-panel #coin-check:active:not(:disabled) { filter: brightness(.9); }
+:root:not([data-skin="classic"]) .sig-panel #coin-check:disabled { animation: none; opacity: .7; }
+@keyframes coin-glow { 50% { box-shadow: 0 0 38px color-mix(in srgb, var(--c2) 75%, transparent); } }
+:root:not([data-skin="classic"]) #coin-status { color: var(--c1); text-shadow: 0 0 12px color-mix(in srgb, var(--c1) 40%, transparent); }
+
+/* The two cards */
+:root:not([data-skin="classic"]) .coin-card {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c1) 8%, transparent), transparent 40%), var(--inset);
+}
+:root:not([data-skin="classic"]) #dev-team-card { background: linear-gradient(160deg, color-mix(in srgb, var(--c3) 10%, transparent), transparent 40%), var(--inset); }
+:root:not([data-skin="classic"]) .sig-panel .coin-card h3 { color: #fff; font-size: 1.05rem; font-weight: 800; }
+:root:not([data-skin="classic"]) #top10-card h3::before { content: var(--top10-emoji) / ''; }
+:root:not([data-skin="classic"]) #dev-team-card h3::before { content: var(--dev-emoji) / ''; }
+:root:not([data-skin="classic"]) .coin-tag { border-color: var(--c4); color: var(--c4); }
+:root:not([data-skin="classic"]) .big-number {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 4.6vw, 3.6rem);
+  letter-spacing: 0;
+  color: var(--c1);
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--c1) 45%, transparent));
+}
+:root:not([data-skin="classic"]) #dev-team-card .big-number { color: var(--c3); filter: drop-shadow(0 0 14px color-mix(in srgb, var(--c3) 45%, transparent)); }
+:root:not([data-skin="classic"]) .coin-chart { padding: .4rem; border-radius: 12px; background: rgb(255 255 255 / .03); color: var(--c2); }
+:root:not([data-skin="classic"]) .jump-line { color: var(--c4); text-shadow: 0 0 12px color-mix(in srgb, var(--c4) 35%, transparent); }
+:root:not([data-skin="classic"]) .coin-soon,
+:root:not([data-skin="classic"]) .small-note { color: var(--chart-label); }
+
+/* Student workshop */
+:root:not([data-skin="classic"]) #student-feature summary { color: var(--c4); font-size: 1.05rem; }
+:root:not([data-skin="classic"]) .sig-panel button { border-radius: 999px; }
+:root:not([data-skin="classic"]) .sig-panel #student-suggest { border: 0; background: linear-gradient(90deg, var(--c3), var(--c4)); color: var(--on-c3); }
+:root:not([data-skin="classic"]) .sig-panel #student-suggest:hover:not(:disabled) { background: linear-gradient(90deg, var(--c3), var(--c4)); filter: brightness(1.12); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-skin="classic"]) .sig-panel #coin-check,
+:root:not([data-skin="classic"]) #coin-watch::before { animation: none; }
+}
+
+/* To the moon: gold and orange on deep space blue */
+:root[data-skin='moon'] {
+  --page: #070b1f;
+  --panel: rgb(16 22 56 / .85);
+  --inset: rgb(9 13 36 / .92);
+  --line: #2f3d86;
+  --c1: #ffd166;
+  --c2: #ff9f43;
+  --c3: #ff6b6b;
+  --c4: #fff3b0;
+  --on-c1: #241500;
+  --on-c3: #2a0707;
+  --glow-1: rgb(255 159 67 / .22);
+  --glow-2: rgb(255 209 102 / .16);
+  --glow-3: rgb(90 110 255 / .25);
+  --grid: rgb(255 255 255 / .0);
+  --field: #0c1230;
+  --field-edge: #3b4ca0;
+  --soft-ink: #dfe3ff;
+  --chart-label: #c8cdf0;
+  --h1-emoji: ' 🌕';
+  --box-emoji: '🌙 ';
+  --top10-emoji: '🐋 ';
+  --dev-emoji: '👨‍🚀 ';
+  --skin-bar: #070b1f;
+}
+/* Stars instead of a grid */
+:root[data-skin='moon'] body {
+  background:
+    radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 70% 15%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 85% 60%, #ffe9a8, transparent),
+    radial-gradient(1px 1px at 40% 80%, #fff, transparent),
+    radial-gradient(1px 1px at 10% 70%, #fff, transparent),
+    radial-gradient(circle at 15% 0, var(--glow-1), transparent 30rem),
+    radial-gradient(circle at 50% 100%, var(--glow-3), transparent 40rem),
+    var(--page);
+  background-size: 380px 380px, 520px 520px, 610px 610px, 450px 450px, 300px 300px, auto, auto, auto;
+  background-attachment: fixed;
+}
+
+/* Hacker: green code on black */
+:root[data-skin='hacker'] {
+  --page: #020604;
+  --panel: rgb(4 18 10 / .9);
+  --inset: rgb(2 10 6 / .95);
+  --line: #11502b;
+  --c1: #00ff66;
+  --c2: #00d4a0;
+  --c3: #b4ff39;
+  --c4: #e6ff7a;
+  --on-c1: #00140a;
+  --on-c3: #0d1400;
+  --glow-1: rgb(0 255 102 / .12);
+  --glow-2: rgb(0 212 160 / .10);
+  --glow-3: rgb(180 255 57 / .08);
+  --grid: rgb(0 255 102 / .05);
+  --field: #031109;
+  --field-edge: #1d7a44;
+  --soft-ink: #bdf5cf;
+  --chart-label: #9fdcb5;
+  --chart-alert: #e6ff7a;
+  --h1-emoji: ' 💾';
+  --box-emoji: '👾 ';
+  --top10-emoji: '🐳 ';
+  --dev-emoji: '🧑‍💻 ';
+  --skin-bar: #020604;
+  --display: "Space Mono", "Courier New", ui-monospace, monospace;
+}
+:root[data-skin='hacker'] .sig-intro h1,
+:root[data-skin='hacker'] .big-number { font-weight: 700; letter-spacing: -.03em; }
+:root[data-skin='hacker'] .sig-intro h1 { font-size: clamp(2rem, 4.4vw, 3.7rem); }
+
+:root[data-skin='classic'] { --skin-bar: #111326; }
+
+/* Signed in, the top bar also has the section links: show just the color dots there on narrower screens. */
+@media (max-width: 88rem) {
+  body:has(#app:not([hidden])) .skin-name { display: none; }
+  body:has(#app:not([hidden])) .skin-choice { padding: .2rem; }
+}

@@ -5,6 +5,7 @@
 import { boot } from './classroom.mjs';
 import * as top10Card from './top10-card.mjs';
 import * as devTeamCard from './dev-team-card.mjs';
+import { burst, pop } from './fun.mjs';
 
 const el = (id) => document.getElementById(id);
 const clockTime = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -44,6 +45,23 @@ function render(view) {
   devTeamCard.show(el('dev-team-body'), coin);
 }
 
+// A little coin shower after each check, and a rocket burst when a new "Big jump up" shows up.
+const seenJumps = new Set();
+function celebrate(button, coin) {
+  if (!coin) return;
+  burst(button, ['🪙', '💎', '✨']);
+  pop(el('top10-card'));
+  pop(el('dev-team-card'));
+  for (const [card, jumps] of [['top10-card', coin.jumps?.top10], ['dev-team-card', coin.jumps?.devTeam]]) {
+    for (const jump of jumps ?? []) {
+      const key = pickedAddress() + card + jump.at;
+      if (seenJumps.has(key)) continue;
+      seenJumps.add(key);
+      if (jump.up) burst(el(card), ['🚀', '🌕', '📈', '🔥'], { count: 26, spread: 260 });
+    }
+  }
+}
+
 const api = boot({ render });
 
 el('coin-list').addEventListener('change', () => {
@@ -66,6 +84,7 @@ el('coin-check').addEventListener('click', async () => {
     const view = await api.act('coinCheck', { address }, { quiet: true });
     const coin = view?.coinWatch?.coins?.[address];
     const saved = coin?.checks.length ?? 0;
+    celebrate(button, coin);
     status(
       view?.coinWatch?.note ||
         'Checked ' + pickedName(address, coin) + ' at ' + clockTime.format(coin?.checks.at(-1)?.at ?? Date.now()) + '. ' +
