@@ -34,7 +34,7 @@ npm test
 npm start
 ```
 
-`npm test` reports **32 passing tests and 0 failures**. Open the address printed by `npm start`, normally `http://127.0.0.1:3000`. If port 3000 is busy, stop the earlier server with **Ctrl+C** or run `PORT=3001 npm start`. The local server uses SQLite and creates `.classroom/data.sqlite` automatically.
+`npm test` reports **33 passing tests and 0 failures**. Open the address printed by `npm start`, normally `http://127.0.0.1:3000`. If port 3000 is busy, stop the earlier server with **Ctrl+C** or run `PORT=3001 npm start`. The local server uses SQLite and creates `.classroom/data.sqlite` automatically.
 
 ## Where the coin numbers come from
 
@@ -58,7 +58,7 @@ Your instructor hosts the team's live link (Vercel with a Neon database), so the
 Open the live link twice: on two laptops, or on one laptop in a normal window and a private (incognito) window. Each window signs in separately. Working solo? Do both sides yourself, or ask your reviewer or instructor to join.
 
 1. In the first window, select **Create account**, use a fictional alias and classroom-only password, and leave the room-code box empty to create a room. Copy the generated code; share it only with your partner or reviewer.
-2. In the second window, create **a separate** account on the same link using the same room code. Both open **Room options**. The room can choose Early warning, Balanced or Fewer interruptions as **Our team’s alert style**.
+2. In the second window, create **a separate** account on the same link using the same room code. Both see **Room options** (open after sign-in). The room can choose Early warning, Balanced or Fewer interruptions as **Our team’s alert style**.
 3. In the first window, change the room choice and click **Save room choice**. The second window shows the new value without refreshing; check the separate room activity list for the alias, action and time. Reverse roles and record three changes. Refresh and confirm the latest value still appears.
 4. Check a coin and sign in as a different learner. Each account keeps its own coin checks. Room members see only the shared choice and general activity lines such as “Checked a coin”.
 

@@ -271,6 +271,8 @@ export function boot({ render }) {
     app.hidden = false;
     roomTools.hidden = demo;
     activity.hidden = demo;
+    // Open the shared room choice and the activity list on sign-in, so a teammate's change is in view.
+    if (newIdentity && !demo) roomTools.open = activity.open = true;
     copyRoomButton.hidden = demo;
     signoutButton.textContent = demo ? 'End demo' : 'Sign out';
     el('#class-session').textContent = demo
