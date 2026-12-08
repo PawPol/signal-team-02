@@ -347,7 +347,8 @@ export function boot({ render }) {
   }
 
   // A pending action must finish before the next captures the new private-demo state.
-  function act(action, input = {}) {
+  // quiet: the caller shows its own error message, so this bar does not repeat it.
+  function act(action, input = {}, { quiet = false } = {}) {
     if (!account || authBusy) return Promise.reject(new Error('Open a workspace first.'));
     const session = account;
     const requestId = crypto.randomUUID();
@@ -362,8 +363,10 @@ export function boot({ render }) {
         : {op:'act', action, input, requestId};
       const result = await request(body);
       present(result, inDemo);
+      // A saved action clears an earlier error, so an old error never sits above a success.
+      if (status.classList.contains('class-error')) message();
       return lastView;
-    }).catch(error => { message(error.message, true); throw error; })
+    }).catch(error => { if (!quiet) message(error.message, true); throw error; })
       .finally(() => { activeActions--; });
     pending = operation.catch(() => undefined);
     return operation;

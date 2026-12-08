@@ -6,9 +6,9 @@ if (root) mountWorkshop(root);
 function mountWorkshop(root) {
   root.innerHTML = `
     <details class="panel student-build">
-      <summary><strong>Student workshop</strong> · My signal projects</summary>
-      <p>Choose the feature you own. Each card starts with a suggestion. Build its save action on Tuesday and connect ratings on Wednesday.</p>
-      <label for="student-project">My feature</label>
+      <summary><strong>Student workshop</strong> · My coin alert cards</summary>
+      <p>Choose the card you own. Each card suggests an alert style for big jumps in a coin. Build its save action on Tuesday and connect ratings on Wednesday.</p>
+      <label for="student-project">My card</label>
       <select id="student-project"></select>
       <h3 id="student-title"></h3>
       <label for="student-choice" id="student-question"></label>

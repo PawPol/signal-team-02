@@ -39,8 +39,8 @@ export function studentView(state) {
 }
 
 const defaultActivity = {
-  save: 'Saved a starting choice on a workshop alert card.',
-  rate: 'Rated a suggestion on a workshop alert card.',
+  save: 'Saved a starting choice on a workshop coin alert card.',
+  rate: 'Rated a suggestion on a workshop coin alert card.',
 };
 
 // Each feature file names the generic activity log messages for its own card.
