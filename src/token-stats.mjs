@@ -36,10 +36,14 @@ function sampleStats(address) {
 }
 
 // Nudges sample numbers a little for check number n (0 = first check, unchanged).
+// From the 5th check on, the top 10 share steps up 2.5 points, so a class sees
+// one big-jump mark after about 7 quick checks.
+export const PRACTICE_JUMP_CHECK = 4;
 const round2 = value => Math.round(value * 100) / 100;
 function wiggle(stats, n) {
   if (!n) return stats;
-  const top10 = stats.top10HolderPercent + Math.sin(n * 1.7) * 0.6 + n * 0.15;
+  const step = n >= PRACTICE_JUMP_CHECK ? 2.5 : 0;
+  const top10 = stats.top10HolderPercent + Math.sin(n * 1.7) * 0.6 + n * 0.15 + step;
   const dev = stats.devTeamPercent - n * 0.4 + Math.sin(n * 2.3) * 0.2;
   return { ...stats,
     top10HolderPercent: round2(Math.min(100, Math.max(0, top10))),

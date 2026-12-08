@@ -98,6 +98,17 @@ test('without a key, practice numbers are used, marked as practice, and move a l
   assert.notEqual(entry.checks[0].top10, entry.checks[1].top10);
 });
 
+test('practice numbers show one big top 10 jump within 6 quick checks, so the card can show its mark', async t => {
+  const service = setup(t, { env: {}, fetch: async () => { throw new Error('no network in tests'); } });
+  for (const address of [bonk, samo]) {
+    let state;
+    for (let i = 0; i < 5; i++) state = (await check(service, state, address)).data.demoState;
+    const jumps = (await check(service, state, address)).data.view.coinWatch.coins[address].jumps.top10;
+    assert.equal(jumps.length, 1);
+    assert.equal(jumps[0].up, true);
+  }
+});
+
 test('a bad address, an unknown coin and the hourly limit give friendly messages and save nothing', async t => {
   let now = 1_000_000;
   const { fetch, calls } = liveFetch({ [bonk]: bonkToken });
