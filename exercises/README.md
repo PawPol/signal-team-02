@@ -1,6 +1,6 @@
 # Build your workshop feature
 
-Open **Student workshop** in your app (the link at the top, or the bar under the Meme coin watcher box). Each teammate picks one of these cards. Each card suggests an alert style for big jumps in a coin (Balanced, Quick or Steady). The three cards use different shortlists, keep separate histories and can coexist after your pull requests merge. You own the card you choose.
+Open **Student workshop** in your app (the link at the top, or the bar under the Meme coin watcher box). Each teammate picks one of these cards. Each card suggests an alert style for big jumps in a coin (Balanced, Tell me fast or Only big changes). The style you save last sets the Big jump marks on your own coin charts. The three cards use different shortlists, keep separate histories and can coexist after your pull requests merge. You own the card you choose.
 
 | Feature ID | Starting card | The file you change |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Open **Student workshop** in your app (the link at the top, or the bar under the
 
 ## Monday · Make one change for your user
 
-1. On a personal branch, open your feature file. Give its title or question words your user (a day trader) would recognize. The cards already have coin-themed words; make them yours. If you own early warning, compare Quick with Balanced. If you own the calm alert, compare Balanced with Steady. Check the same coin for both.
+1. On a personal branch, open your feature file. Give its title or question words your user (a day trader) would recognize. The cards already have coin-themed words; make them yours. If you own early warning, compare Tell me fast with Balanced. If you own the calm alert, compare Balanced with Only big changes. Check the same coin for both.
 2. Open your app, choose **Student workshop**, select your card under **My feature** and click **Suggest for me**. Explain who can use this result and give an example.
 3. Run `node exercises/check.mjs 1 FEATURE`, replacing `FEATURE` with your ID (such as `first-choice`). Ask a partner to review your diff and run your branch locally. Save the PR link and the test result.
 

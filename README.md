@@ -9,6 +9,8 @@ This app shows signals, not buy or sell advice.
 
 **What is ready, and what you build.** The coin list, the Check now button, the server lookup and saving every check are ready. The two cards say “coming soon”: each student fills one card (big number, small chart, big-jump line) from the saved checks. Your prompts are in your team’s prompt list.
 
+**Your alert style.** The Student workshop card you saved last sets your alert style, and your style decides which moves get a **Big jump** mark on the charts: **Tell me fast** marks small moves too, **Balanced** (the start) marks moves of 1 point or more, **Only big changes** marks only the biggest moves. Two accounts can look at the same coin and see different marks.
+
 ## Open this starter from Slack
 
 1. Sign in to GitHub with your own school-approved account and open the starter link from Slack.
@@ -34,7 +36,7 @@ npm test
 npm start
 ```
 
-`npm test` reports **33 passing tests and 0 failures**. Open the address printed by `npm start`, normally `http://127.0.0.1:3000`. If port 3000 is busy, stop the earlier server with **Ctrl+C** or run `PORT=3001 npm start`. The local server uses SQLite and creates `.classroom/data.sqlite` automatically.
+`npm test` reports **35 passing tests and 0 failures**. Open the address printed by `npm start`, normally `http://127.0.0.1:3000`. If port 3000 is busy, stop the earlier server with **Ctrl+C** or run `PORT=3001 npm start`. The local server uses SQLite and creates `.classroom/data.sqlite` automatically.
 
 ## Where the coin numbers come from
 
@@ -85,8 +87,8 @@ Follow the [individual workshop instructions](exercises/README.md) and [database
 | `public/top10-card.mjs` | The “Top 10 holders own” card. One student fills it. |
 | `public/dev-team-card.mjs` | The “Dev team still holds” card and the insider sentence. The other student fills it. |
 | `src/token-stats.mjs` | Server only: the Firecrawl lookup, the key, practice numbers, the 5-minute memory and the hourly limit. |
-| `src/coin-watch.mjs` | Checks a coin, saves each check per coin, the calm repeat note and the big-jump marks. |
-| `src/signals.mjs` | The change detector that marks big jumps (3 checks against the next 3, 1 percentage point or more). |
+| `src/coin-watch.mjs` | Checks a coin, saves each check per coin, the calm repeat note, and the big-jump marks found with your alert style (`alertStyle`). |
+| `src/signals.mjs` | The change detector that marks big jumps (Balanced: 3 checks against the next 3, 1 percentage point or more). |
 | `src/features/`, `public/student-feature.mjs`, `src/student-feature.mjs` | The Student workshop cards. |
 | `src/track.mjs`, `src/bandit.mjs` | What each account saves, and the shared learning helper the workshop uses. |
 | `src/service.mjs`, `src/storage.mjs`, `src/room.mjs` | Accounts, rooms, the shared room choice and the activity log. |
