@@ -5,6 +5,8 @@
 //     coin.checks       every saved check, oldest first: { at, top10, devTeam }
 //                       at is the time (milliseconds), top10 is a percent like 34.12
 //     coin.jumps.top10  big jumps the app's change detector found: { at, up }
+//     coin.style        your alert style, which sets those big jumps: { id, label }
+//                       label is Balanced, Tell me fast or Only big changes
 //     coin.sample       true when these are practice numbers
 export function show(body, coin) {
   const soon = document.createElement('p');

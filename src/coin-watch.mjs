@@ -7,10 +7,24 @@ import { cacheMs, createTokenStats } from './token-stats.mjs';
 const solanaAddress = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const MAX_COINS = 10;
 const MAX_CHECKS = 200;
-// Big jumps: the app's change detector with fixed settings. It compares the average of
-// 3 checks with the 3 checks after them and marks a change of 1 percentage point or more.
-export const JUMP_CHECKS = 3;
-export const JUMP_POINTS = 1;
+// Big jumps: the app's change detector. It compares the average of a few checks with the
+// same number of checks after them and marks a change of at least some percentage points.
+// How many checks and how many points depend on the signed-in user's alert style:
+// the choice they saved last on their own Student workshop card (Balanced when none).
+// The order matters: the workshop cards' learning helper uses it (src/track.mjs).
+export const ALERT_STYLES = [
+  { id: 'balanced', label: 'Balanced', checks: 3, points: 1 },
+  { id: 'quick', label: 'Tell me fast', checks: 2, points: 0.3 },
+  { id: 'steady', label: 'Only big changes', checks: 3, points: 3 },
+];
+
+// The shared helper the jump finder reads: this user's alert style.
+// It is the choice on the workshop card they saved last (see src/student-feature.mjs).
+export function alertStyle(state) {
+  const card = state.student?.lastSaved;
+  const choice = card ? state.student?.cards?.[card]?.choice : '';
+  return ALERT_STYLES.find((style) => style.id === choice) ?? ALERT_STYLES[0];
+}
 const checkFailure = "Couldn't check the coin right now. Try again in a few minutes.";
 
 // One shared helper keeps its five-minute cache across requests. Tests can swap in their own.
@@ -129,16 +143,18 @@ export function applyCoinCheck(state, input = {}) {
   return { activity: sample ? 'Checked a coin (practice numbers)' : 'Checked a coin' };
 }
 
-function jumps(checks, field) {
+function jumps(checks, field, style) {
   const points = checks.filter((c) => typeof c[field] === 'number');
-  return detect(points.map((c) => c[field]), { metric: 'level', width: JUMP_CHECKS, threshold: JUMP_POINTS }).map(
+  return detect(points.map((c) => c[field]), { width: style.checks, threshold: style.points }).map(
     (alarm) => ({ at: points[alarm.at].at, up: alarm.direction > 0 }),
   );
 }
 
 export function coinWatchView(state) {
   const box = state.coinWatch;
-  if (!box) return { last: null, note: '', coins: {} };
+  const picked = alertStyle(state);
+  const style = { id: picked.id, label: picked.label };
+  if (!box) return { last: null, note: '', style, coins: {} };
   const coins = {};
   for (const [address, entry] of Object.entries(box.coins)) {
     coins[address] = {
@@ -146,8 +162,10 @@ export function coinWatchView(state) {
       sample: entry.sample,
       checks: entry.checks.map((c) => ({ at: c.at, top10: c.top10, devTeam: c.devTeam ?? null })),
       insiders: entry.insiders ?? null,
-      jumps: { top10: jumps(entry.checks, 'top10'), devTeam: jumps(entry.checks, 'devTeam') },
+      // Found with this user's alert style, so two accounts can see different marks.
+      jumps: { top10: jumps(entry.checks, 'top10', picked), devTeam: jumps(entry.checks, 'devTeam', picked) },
+      style,
     };
   }
-  return { last: box.last ?? null, note: box.note ?? '', coins };
+  return { last: box.last ?? null, note: box.note ?? '', style, coins };
 }

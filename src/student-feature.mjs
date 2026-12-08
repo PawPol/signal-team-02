@@ -66,6 +66,9 @@ export function applyStudent(state, action, input = {}) {
         throw new Error('Pick a currently available option or clear your choice.');
       }
       entry.module.saveChoice(project, input.choice);
+      // The card saved last sets this user's alert style for the Big jump marks (src/coin-watch.mjs).
+      state.student ??= {cards: {}};
+      state.student.lastSaved = featureId;
       activity = activityMessage(entry.module, input.choice === '' ? 'clear' : 'save');
       break;
     }

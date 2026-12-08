@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createService } from '../src/service.mjs';
-import { useTokenStats } from '../src/track.mjs';
+import { useTokenStats, initialState } from '../src/track.mjs';
 import { createTokenStats } from '../src/token-stats.mjs';
+import { alertStyle, coinWatchView } from '../src/coin-watch.mjs';
+import { applyStudent } from '../src/student-feature.mjs';
 
 // Every lookup here is fake, so the tests never use the internet, a real key or the real clock.
 const bonk = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
@@ -192,4 +194,35 @@ test('the latest insider wallet counts come from the same answer', async t => {
   const none = await check(service, first.data.demoState, samo);
   assert.equal(none.data.view.coinWatch.coins[samo].insiders, null, 'No counts: no sentence.');
   assert.equal(calls.length, 2);
+});
+
+test('the alert style saved last on your own workshop card sets your big jump marks', async t => {
+  const service = setup(t, { env: {}, fetch: async () => { throw new Error('no network in tests'); } });
+  let state;
+  for (let i = 0; i < 6; i++) state = (await check(service, state, bonk)).data.demoState;
+  const card = choice => ({ choice, observations: {}, offer: null, nextDecision: 1 });
+  const marks = {};
+  for (const choice of ['', 'quick', 'balanced', 'steady']) {
+    // Another card saved earlier must not count: only the card saved last does.
+    const mine = { ...state, student: { cards: { 'early-alert': card('steady'), 'first-choice': card(choice) }, lastSaved: 'first-choice' } };
+    const view = coinWatchView(mine);
+    const coin = view.coins[bonk];
+    assert.deepEqual(coin.style, view.style);
+    marks[choice || 'none'] = [view.style.label, coin.jumps.top10.length, coin.jumps.devTeam.length];
+  }
+  assert.deepEqual(marks, {
+    none: ['Balanced', 1, 1],
+    quick: ['Tell me fast', 2, 2],
+    balanced: ['Balanced', 1, 1],
+    steady: ['Only big changes', 0, 0],
+  });
+  assert.equal(alertStyle({ ...state, student: { cards: { 'first-choice': card('steady') } } }).id, 'balanced',
+    'Before any save works, everyone sees Balanced.');
+});
+
+test('a workshop save that is not built yet leaves the alert style at Balanced', () => {
+  const state = initialState();
+  assert.throws(() => applyStudent(state, 'student.save', { feature: 'first-choice', choice: 'steady' }));
+  assert.equal(state.student?.lastSaved, undefined);
+  assert.equal(coinWatchView(state).style.label, 'Balanced');
 });
