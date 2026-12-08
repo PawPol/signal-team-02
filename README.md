@@ -36,13 +36,13 @@ npm test
 npm start
 ```
 
-`npm test` reports **35 passing tests and 0 failures**. Open the address printed by `npm start`, normally `http://127.0.0.1:3000`. If port 3000 is busy, stop the earlier server with **Ctrl+C** or run `PORT=3001 npm start`. The local server uses SQLite and creates `.classroom/data.sqlite` automatically.
+`npm test` reports **36 passing tests and 0 failures**. Open the address printed by `npm start`, normally `http://127.0.0.1:3000`. If port 3000 is busy, stop the earlier server with **Ctrl+C** or run `PORT=3001 npm start`. The local server uses SQLite and creates `.classroom/data.sqlite` automatically.
 
 ## Where the coin numbers come from
 
 - The server (never the browser) asks Firecrawl’s data library for the coin: provider `gmgn-ai`, capability `crypto/token_detail`, Solana chain. One answer has both numbers and the insider wallet counts. One lookup costs 5 credits.
 - The key, `FIRECRAWL_API_KEY`, lives only on the server (Vercel environment variable). It is never in this repo or in browser code.
-- **No key (like on your laptop):** the app shows **practice numbers**. They are made up, move a little on each check, and carry a “practice numbers” tag.
+- **No key (like on your laptop):** the app shows **practice numbers**. They are made up, move a little on each check (the same way for every account, so two windows can compare their marks), and carry a “practice numbers” tag.
 - **Saving credits:** each coin’s answer is kept for 5 minutes, so pressing Check now again soon gives a calm “Checked. New numbers come every 5 minutes…” note and saves nothing new. The whole app makes at most 20 paid lookups per hour.
 - Big, older coins (BONK, WIF, SAMO) usually show 0% for the dev team. To see that number move, use **Other coin** and paste a brand-new coin’s address.
 
